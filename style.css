@@ -1,0 +1,610 @@
+/* Wounds & Status */
+
+/* ── character names ── */
+.ws-name {
+    position: relative;
+    cursor: help;
+    text-decoration: underline dotted transparent;
+    text-underline-offset: 3px;
+    transition: text-decoration-color 0.2s;
+}
+
+.ws-name:hover {
+    text-decoration-color: currentColor;
+}
+
+.mes .name_text[data-ws-name] {
+    cursor: help;
+}
+
+.ws-name.ws-smear {
+    background-image: var(--ws-smear);
+    background-repeat: no-repeat;
+    background-size: 114% 74%;
+    background-position: 40% 85%;
+    padding: 0 2px;
+    margin: 0 -2px;
+    text-shadow: 0 0 6px rgba(170, 0, 10, 0.6);
+}
+
+.ws-dead-name {
+    color: #9d99a3 !important;
+    text-shadow: none !important;
+}
+
+.ws-badges {
+    display: inline-flex;
+    gap: 1px;
+    margin-left: 1px;
+    vertical-align: super;
+    line-height: 0;
+}
+
+.ws-badges svg {
+    width: 0.74em;
+    height: 0.74em;
+}
+
+/* ── light wounds: specks on the name ── */
+.ws-specks {
+    position: absolute;
+    width: 58px;
+    height: 34px;
+    pointer-events: none;
+    z-index: -1;
+}
+
+.ws-specks svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0 2px rgba(200, 0, 10, 0.35));
+}
+
+/* ── wounded / critical: splatter behind the paragraph ── */
+.ws-para {
+    position: relative;
+    isolation: isolate;
+}
+
+.ws-splatter {
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.9;
+}
+
+.ws-splatter svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0 8px rgba(200, 0, 12, 0.45));
+}
+
+/* ── critical: crimson card with drips from the top edge ── */
+.mes.ws-critical {
+    isolation: isolate; /* drips hang behind the text, above the card */
+    border-color: rgba(190, 20, 30, 0.75) !important;
+    box-shadow: inset 0 0 46px rgba(150, 0, 12, 0.28), 0 0 20px rgba(170, 0, 12, 0.35) !important;
+}
+
+.ws-rim {
+    position: absolute;
+    top: 0;
+    left: 16px;
+    right: 16px;
+    height: 12px;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.ws-rim > svg {
+    display: block;
+    width: 100%;
+    height: 10px;
+    opacity: 0.9;
+}
+
+.ws-drip {
+    position: absolute;
+    top: 6px;
+    transform-origin: top center;
+    opacity: 0.92;
+    animation-name: ws-drip;
+    animation-timing-function: cubic-bezier(0.3, 0.1, 0.3, 1);
+    animation-fill-mode: both;
+}
+
+.ws-drip svg {
+    display: block;
+}
+
+.mes:not(.ws-animate) .ws-drip {
+    animation: none;
+}
+
+/* ── death: the colour drains out ── */
+.mes.ws-death {
+    filter: saturate(0.35) brightness(0.92);
+    border-color: rgba(160, 160, 170, 0.45) !important;
+}
+
+.ws-ash {
+    filter: grayscale(1);
+    opacity: 0.78;
+}
+
+.ws-death-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 8px;
+    padding: 1px 9px 1px 4px;
+    border-radius: 999px;
+    background: rgba(120, 118, 130, 0.28);
+    border: 1px solid rgba(190, 186, 200, 0.3);
+    color: #d4d0da;
+    font-size: 0.72em;
+    font-weight: 600;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.ws-death-pill svg {
+    width: 1.15em;
+    height: 1.15em;
+}
+
+/* ── entrance animations (only for a reply that just finished) ── */
+.mes.ws-animate .ws-splatter svg,
+.mes.ws-animate .ws-specks svg {
+    animation: ws-splat 0.38s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+.mes.ws-animate .ws-smear {
+    animation: ws-smear 0.7s ease-out both;
+}
+
+.mes.ws-death.ws-animate {
+    animation: ws-drain 2.6s ease-in both;
+}
+
+.mes.ws-animate .ws-ash {
+    animation: ws-ash 2.6s ease-in both;
+}
+
+@keyframes ws-splat {
+    from { transform: scale(0.2); opacity: 0; }
+    60% { opacity: 1; }
+    to { transform: scale(1); }
+}
+
+@keyframes ws-smear {
+    from { background-size: 0% 74%; }
+    to { background-size: 114% 74%; }
+}
+
+@keyframes ws-drip {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
+}
+
+@keyframes ws-drain {
+    from { filter: saturate(1) brightness(1); }
+    to { filter: saturate(0.35) brightness(0.92); }
+}
+
+@keyframes ws-ash {
+    from { filter: grayscale(0); opacity: 1; }
+    to { filter: grayscale(1); opacity: 0.78; }
+}
+
+/* ── impact flash ── */
+#ws_flash {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    pointer-events: none;
+    opacity: 0;
+}
+
+#ws_flash.ws-flash-wounded {
+    background: radial-gradient(ellipse at center, transparent 50%, rgba(150, 0, 10, 0.45) 100%);
+}
+
+#ws_flash.ws-flash-critical {
+    background: radial-gradient(ellipse at center, rgba(120, 0, 0, 0.08) 35%, rgba(175, 0, 12, 0.72) 100%);
+}
+
+#ws_flash.ws-flash-death {
+    background: radial-gradient(ellipse at center, rgba(20, 20, 25, 0.25) 30%, rgba(0, 0, 0, 0.85) 100%);
+}
+
+/* ── hover card ── */
+#ws_tip {
+    position: fixed;
+    z-index: 10000;
+    max-width: 280px;
+    padding: 9px 12px 10px;
+    border-radius: 12px;
+    background: rgba(20, 17, 28, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    color: #eee8f6;
+    font-family: var(--mainFontFamily);
+    font-size: 13px;
+    line-height: 1.45;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+#ws_tip.ws-tip-on {
+    opacity: 1;
+    transform: none;
+}
+
+#ws_tip::after {
+    content: '';
+    position: absolute;
+    left: var(--ws-arrow-x, 50%);
+    bottom: -6px;
+    width: 10px;
+    height: 10px;
+    background: inherit;
+    border-right: 1px solid rgba(255, 255, 255, 0.13);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.13);
+    transform: translateX(-50%) rotate(45deg);
+}
+
+#ws_tip.ws-tip-below::after {
+    top: -6px;
+    bottom: auto;
+    transform: translateX(-50%) rotate(225deg);
+}
+
+.ws-tip-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.ws-tip-head svg {
+    width: 20px;
+    height: 20px;
+    flex: none;
+}
+
+.ws-tip-cond {
+    margin-left: auto;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.ws-c-fine { background: rgba(120, 200, 140, 0.18); color: #a3e3b4; }
+.ws-c-light { background: rgba(230, 160, 110, 0.18); color: #f2bd92; }
+.ws-c-wounded { background: rgba(210, 40, 50, 0.22); color: #ff8d92; }
+.ws-c-critical { background: rgba(160, 0, 15, 0.4); color: #ff6f77; }
+
+.ws-tip-note {
+    margin-top: 4px;
+    font-style: italic;
+    opacity: 0.85;
+}
+
+.ws-tip-dead {
+    margin-top: 4px;
+    font-weight: 600;
+    color: #d8d4de;
+}
+
+.ws-tip-now {
+    margin-top: 5px;
+    font-size: 11px;
+    opacity: 0.65;
+}
+
+/* ── settings ── */
+.wounds-status-settings .ws-preview-row {
+    margin: 8px 0 4px;
+}
+
+.wounds-status-settings .ws-preview-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+}
+
+.wounds-status-settings .ws-prompt-drawer {
+    margin-top: 8px;
+}
+
+.wounds-status-settings #ws_prompt {
+    font-family: var(--monoFontFamily);
+    font-size: 0.8em;
+}
+
+/* ═════════════════════ afflictions ═════════════════════ */
+
+/* names take on the affliction's look */
+.ws-name.ws-aff-poisoned { color: #a8e874 !important; text-shadow: 0 0 6px rgba(110, 220, 70, 0.55); }
+.ws-name.ws-aff-sick { color: #d2dc8c !important; }
+.ws-name.ws-aff-drugged { text-shadow: -1.6px 0 rgba(255, 90, 210, 0.6), 1.6px 0 rgba(90, 220, 255, 0.6) !important; }
+.ws-name.ws-aff-drunk { color: #ff9db8 !important; }
+.ws-name.ws-aff-burned { color: #ffb36b !important; text-shadow: 0 0 8px rgba(255, 120, 30, 0.65); }
+.ws-name.ws-aff-frozen { color: #c4ecff !important; text-shadow: 0 0 7px rgba(160, 220, 255, 0.75); }
+.ws-name.ws-aff-unconscious,
+.ws-name.ws-aff-asleep { opacity: 0.62; font-style: italic; }
+
+.ws-name.ws-aff-broken::after {
+    content: '';
+    position: absolute;
+    left: -2px;
+    right: -2px;
+    top: 15%;
+    bottom: 15%;
+    pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0,14 L18,9 L27,13 L41,4 L49,11 L63,6 L72,15 L86,8 L100,11' fill='none' stroke='rgba(236,238,246,0.8)' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+}
+
+/* broken: shattered-glass crack behind the paragraph */
+.ws-crack {
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.85;
+}
+
+.ws-crack svg { display: block; width: 100%; height: 100%; }
+
+.mes.ws-animate .ws-crack path {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    animation: ws-crack-draw 0.55s ease-out forwards;
+}
+
+/* poisoned: green drips under the name + rising bubbles */
+.ws-gdrip {
+    position: absolute;
+    top: 82%;
+    z-index: -1;
+    transform-origin: top center;
+    animation: ws-drip 3s ease-out both;
+    pointer-events: none;
+}
+
+.ws-gdrip svg { display: block; }
+.mes:not(.ws-animate) .ws-gdrip { animation: none; }
+
+.ws-bubble {
+    position: absolute;
+    bottom: 55%;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(circle at 35% 35%, #e4ffc9, #7fd94a 60%, rgba(90, 170, 40, 0.2));
+    opacity: 0;
+}
+
+.mes.ws-animate .ws-bubble { animation: ws-rise 2.2s ease-in 4 both; }
+
+/* sick: queasy paragraph + sweat drops */
+.ws-wash-sick {
+    background: radial-gradient(ellipse at 30% 50%, rgba(170, 200, 60, 0.11), transparent 70%);
+    border-radius: 8px;
+}
+
+.mes.ws-animate .ws-wash-sick { animation: ws-queasy 2.6s ease-in-out 2; }
+
+.ws-sweat {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    pointer-events: none;
+}
+
+.ws-sweat svg { display: block; width: 100%; height: 100%; }
+.mes.ws-animate .ws-sweat { animation: ws-sweat 1.6s ease-in 3 backwards; }
+
+/* drugged: double vision, sparkles, woozy blur */
+.mes.ws-animate .ws-name.ws-aff-drugged { animation: ws-dv 2.2s ease-in-out 3; }
+.mes.ws-animate .ws-woozy { animation: ws-woozy 2.8s ease-in-out 2; }
+
+.ws-sparkle {
+    position: absolute;
+    pointer-events: none;
+    opacity: 0.8;
+}
+
+.ws-sparkle svg { display: block; width: 100%; height: 100%; }
+.mes.ws-animate .ws-sparkle { animation: ws-twinkle 1.4s ease-in-out 4 backwards; }
+
+/* drunk: wobble + a little hic */
+.mes.ws-animate .ws-name.ws-aff-drunk {
+    display: inline-block;
+    animation: ws-wobble 1.5s ease-in-out 3;
+}
+
+.ws-hic {
+    position: absolute;
+    top: -1.1em;
+    display: none;
+    font-size: 0.7em;
+    font-style: italic;
+    font-weight: 700;
+    color: #ff9db8;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.mes.ws-animate .ws-hic { display: block; animation: ws-hic 2.2s ease-out 0.6s both; }
+
+/* burned: scorch mark + rising embers */
+.ws-scorch {
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.85;
+}
+
+.ws-scorch svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0 9px rgba(255, 110, 20, 0.75));
+}
+
+.mes.ws-animate .ws-scorch svg { animation: ws-splat 0.4s ease-out both, ws-smoulder 1.2s ease-in-out 0.4s 3; }
+
+.ws-ember {
+    position: absolute;
+    bottom: 40%;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    pointer-events: none;
+    background: #ffb347;
+    box-shadow: 0 0 6px 2px rgba(255, 120, 30, 0.8);
+    opacity: 0;
+}
+
+.mes.ws-animate .ws-ember { animation: ws-rise 1.8s ease-out 4 both; }
+
+/* frozen: frost creeping from a corner */
+.ws-wash-frost { box-shadow: inset 0 0 26px rgba(170, 225, 255, 0.13); border-radius: 8px; }
+
+.ws-frost {
+    position: absolute;
+    top: -6px;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.9;
+}
+
+.ws-frost svg { display: block; width: 100%; height: 100%; }
+.ws-frost-left { left: -6px; transform-origin: top left; }
+.ws-frost-right { right: -6px; transform: scaleX(-1); }
+.mes.ws-animate .ws-frost svg { animation: ws-frost-grow 1.4s ease-out both; transform-origin: top left; }
+
+/* unconscious / asleep: z z z */
+.ws-zzz {
+    position: absolute;
+    font-weight: 700;
+    font-style: italic;
+    color: #c6ceff;
+    opacity: 0.8;
+    pointer-events: none;
+    font-size: 0.75em;
+    text-shadow: 0 0 6px rgba(150, 165, 255, 0.6);
+}
+
+.mes.ws-animate .ws-zzz { animation: ws-zzz 2.4s ease-out 3 backwards; }
+
+/* ── affliction keyframes ── */
+@keyframes ws-crack-draw { to { stroke-dashoffset: 0; } }
+@keyframes ws-rise {
+    0% { transform: translateY(0) scale(0.6); opacity: 0; }
+    20% { opacity: 1; }
+    100% { transform: translateY(-28px) scale(1); opacity: 0; }
+}
+@keyframes ws-queasy {
+    0%, 100% { transform: none; }
+    25% { transform: skewX(0.6deg) translateX(1px); }
+    75% { transform: skewX(-0.6deg) translateX(-1px); }
+}
+@keyframes ws-sweat {
+    0% { transform: translateY(-3px); opacity: 0; }
+    30% { opacity: 1; }
+    100% { transform: translateY(10px); opacity: 0; }
+}
+@keyframes ws-dv {
+    0%, 100% { text-shadow: -1.6px 0 rgba(255, 90, 210, 0.6), 1.6px 0 rgba(90, 220, 255, 0.6); }
+    50% { text-shadow: -4px 1px rgba(255, 90, 210, 0.7), 4px -1px rgba(90, 220, 255, 0.7); }
+}
+@keyframes ws-woozy {
+    0%, 100% { filter: none; }
+    50% { filter: blur(0.9px) hue-rotate(18deg); }
+}
+@keyframes ws-twinkle {
+    0%, 100% { transform: scale(0.4) rotate(0deg); opacity: 0.2; }
+    50% { transform: scale(1.1) rotate(45deg); opacity: 1; }
+}
+@keyframes ws-wobble {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-5deg) translateY(1px); }
+    75% { transform: rotate(4deg) translateY(-1px); }
+}
+@keyframes ws-hic {
+    0% { transform: translateY(4px) rotate(-8deg); opacity: 0; }
+    25% { opacity: 1; }
+    100% { transform: translateY(-14px) rotate(6deg); opacity: 0; }
+}
+@keyframes ws-smoulder {
+    0%, 100% { filter: drop-shadow(0 0 9px rgba(255, 110, 20, 0.75)); }
+    50% { filter: drop-shadow(0 0 16px rgba(255, 150, 40, 1)); }
+}
+@keyframes ws-frost-grow {
+    from { transform: scale(0.15); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+@keyframes ws-zzz {
+    0% { transform: translate(0, 4px) scale(0.6); opacity: 0; }
+    30% { opacity: 0.9; }
+    100% { transform: translate(10px, -14px) scale(1.1); opacity: 0; }
+}
+
+/* ── affliction impact flashes ── */
+#ws_flash.ws-flash-broken { background: radial-gradient(ellipse at center, transparent 45%, rgba(235, 235, 245, 0.55) 100%); }
+#ws_flash.ws-flash-burned { background: radial-gradient(ellipse at center, transparent 40%, rgba(255, 110, 20, 0.6) 100%); }
+#ws_flash.ws-flash-poisoned { background: radial-gradient(ellipse at center, transparent 40%, rgba(90, 200, 40, 0.55) 100%); }
+#ws_flash.ws-flash-frozen { background: radial-gradient(ellipse at center, rgba(200, 235, 255, 0.08) 35%, rgba(150, 215, 255, 0.65) 100%); }
+#ws_flash.ws-flash-drugged { background: radial-gradient(ellipse at 30% 40%, rgba(200, 90, 255, 0.25), transparent 60%), radial-gradient(ellipse at 70% 60%, rgba(90, 220, 255, 0.25), transparent 60%); }
+#ws_flash.ws-flash-unconscious { background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55) 20%, rgba(0, 0, 0, 0.95) 100%); }
+#ws_flash.ws-flash-sick { background: radial-gradient(ellipse at center, transparent 35%, rgba(170, 190, 40, 0.5) 100%); }
+#ws_flash.ws-flash-drunk { background: radial-gradient(ellipse at center, transparent 45%, rgba(255, 120, 170, 0.3) 100%); }
+
+/* ── hover card chips ── */
+.ws-tip-affs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 6px;
+}
+
+.ws-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 1px 8px 1px 3px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.ws-chip svg { width: 15px; height: 15px; }
+.ws-chip-broken { color: #ece6d6; }
+.ws-chip-poisoned { color: #a8e874; background: rgba(110, 220, 70, 0.14); }
+.ws-chip-sick { color: #d2dc8c; background: rgba(190, 210, 90, 0.14); }
+.ws-chip-drugged { color: #f0b3ff; background: rgba(220, 120, 255, 0.14); }
+.ws-chip-drunk { color: #ff9db8; background: rgba(255, 120, 170, 0.14); }
+.ws-chip-burned { color: #ffb36b; background: rgba(255, 130, 40, 0.16); }
+.ws-chip-frozen { color: #bfeaff; background: rgba(150, 215, 255, 0.14); }
+.ws-chip-unconscious { color: #cbc5de; }
+.ws-chip-asleep { color: #b8c2ff; background: rgba(150, 165, 255, 0.14); }
+
+/* ── settings: affliction preview buttons ── */
+.wounds-status-settings .ws-aff-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.wounds-status-settings .ws-aff-btn svg {
+    width: 16px;
+    height: 16px;
+}
